@@ -34,9 +34,6 @@ class GooglePlayValidator:
         if not bundle_id:
             raise InAppPyValidationError("bundle_id cannot be empty.")
 
-        elif not api_key:
-            raise InAppPyValidationError("api_key cannot be empty.")
-
         self.bundle_id = bundle_id
         self.purchase_state_ok = default_valid_purchase_state
 
