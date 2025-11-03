@@ -48,21 +48,23 @@ class GooglePlayValidator:
             raise InAppPyValidationError("Bad API key")
 
     def validate(self, receipt: str, signature: str) -> dict:
+        """TODO: Implement this function"""
+        # Validate the signature first
         if not self._validate_signature(receipt, signature):
-            raise InAppPyValidationError("Bad signature")
-
+            raise InAppPyValidationError("Invalid signature")
+    
+        # Parse the receipt JSON
         try:
-            receipt_json = json.loads(receipt)
-
-            if receipt_json["packageName"] != self.bundle_id:
-                raise InAppPyValidationError("Bundle ID  mismatch")
-
-            elif receipt_json["purchaseState"] != self.purchase_state_ok:
-                raise InAppPyValidationError("Item is not purchased")
-
-            return receipt_json
-        except (KeyError, ValueError):
-            raise InAppPyValidationError("Bad receipt")
+            receipt_data = json.loads(receipt)
+        except (json.JSONDecodeError, TypeError):
+            raise InAppPyValidationError("Invalid receipt format")
+    
+        # Check purchase state
+        purchase_state = receipt_data.get('purchaseState', 1)
+        if purchase_state != self.purchase_state_ok:
+            raise InAppPyValidationError(f"Invalid purchase state: {purchase_state}")
+    
+        return receipt_data
 
     def _validate_signature(self, receipt: str, signature: str) -> bool:
         try:
