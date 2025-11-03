@@ -19,7 +19,8 @@ def make_pem(public_key: str) -> str:
 class GooglePlayValidator:
     purchase_state_ok = 0
 
-    def __init__(self, bundle_id: str, api_key: str, default_valid_purchase_state: int = 0) -> None:
+    def __init__(self, bundle_id: str, api_key: str,
+        default_valid_purchase_state: int=0) ->None:
         """
         Arguments:
             bundle_id: str - Also known as Android app's package name. E.g.:
@@ -31,21 +32,9 @@ class GooglePlayValidator:
 
             default_valid_purchase_state: int - Accepted purchase state.
         """
-        if not bundle_id:
-            raise InAppPyValidationError("bundle_id cannot be empty.")
-
-        elif not api_key:
-            raise InAppPyValidationError("api_key cannot be empty.")
-
         self.bundle_id = bundle_id
+        self.public_key = rsa.PublicKey.load_pkcs1_openssl_pem(make_pem(api_key).encode())
         self.purchase_state_ok = default_valid_purchase_state
-
-        pem = make_pem(api_key)
-
-        try:
-            self.public_key = rsa.PublicKey.load_pkcs1_openssl_pem(pem)
-        except TypeError:
-            raise InAppPyValidationError("Bad API key")
 
     def validate(self, receipt: str, signature: str) -> dict:
         if not self._validate_signature(receipt, signature):
