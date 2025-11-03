@@ -94,7 +94,8 @@ class GoogleVerificationResult:
 
 
 class GooglePlayVerifier:
-    def __init__(self, bundle_id: str, private_key_path: str, http_timeout: int = 15) -> None:
+    def __init__(self, bundle_id: str, private_key_path: str, http_timeout: int=15
+        ) ->None:
         """
         Arguments:
             bundle_id: str - Also known as Android app's package name.
