@@ -131,18 +131,7 @@ class GooglePlayVerifier:
         return http
 
     def check_purchase_subscription(self, purchase_token: str, product_sku: str, service) -> dict:
-        try:
-            return (
-                service.purchases()
-                .subscriptions()
-                .get(packageName=self.bundle_id, subscriptionId=product_sku, token=purchase_token)
-                .execute(http=self.http)
-            )
-        except HttpError as e:
-            if e.resp.status == 400:
-                raise GoogleError(e.resp.reason, repr(e))
-            else:
-                raise e
+        pass
 
     def check_purchase_product(self, purchase_token: str, product_sku: str, service) -> dict:
         try:
