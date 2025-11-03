@@ -64,13 +64,6 @@ class GooglePlayValidator:
         except (KeyError, ValueError):
             raise InAppPyValidationError("Bad receipt")
 
-    def _validate_signature(self, receipt: str, signature: str) -> bool:
-        try:
-            sig = base64.standard_b64decode(signature)
-            return rsa.verify(receipt.encode(), sig, self.public_key)
-        except (rsa.VerificationError, TypeError, ValueError, BaseException):
-            return False
-
 
 class GoogleVerificationResult:
     """Google verification result class."""
