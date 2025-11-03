@@ -12,8 +12,23 @@ from inapppy.errors import GoogleError, InAppPyValidationError
 
 
 def make_pem(public_key: str) -> str:
-    value = (public_key[i : i + 64] for i in range(0, len(public_key), 64))  # noqa: E203
-    return "\n".join(("-----BEGIN PUBLIC KEY-----", "\n".join(value), "-----END PUBLIC KEY-----"))
+    """TODO: Implement this function"""
+    # Decode the base64 public key
+    decoded_key = base64.b64decode(public_key)
+    
+    # Re-encode as base64 with proper line breaks (64 chars per line)
+    b64_key = base64.b64encode(decoded_key).decode('utf-8')
+    
+    # Format as PEM with proper headers and line breaks
+    pem_key = "-----BEGIN PUBLIC KEY-----\n"
+    
+    # Add the key data with 64-character line breaks
+    for i in range(0, len(b64_key), 64):
+        pem_key += b64_key[i:i+64] + "\n"
+    
+    pem_key += "-----END PUBLIC KEY-----\n"
+    
+    return pem_key
 
 
 class GooglePlayValidator:
