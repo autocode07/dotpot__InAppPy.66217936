@@ -64,12 +64,24 @@ class GooglePlayValidator:
         except (KeyError, ValueError):
             raise InAppPyValidationError("Bad receipt")
 
-    def _validate_signature(self, receipt: str, signature: str) -> bool:
-        try:
-            sig = base64.standard_b64decode(signature)
-            return rsa.verify(receipt.encode(), sig, self.public_key)
-        except (rsa.VerificationError, TypeError, ValueError, BaseException):
-            return False
+    def __init__(self, bundle_id: str, api_key: str, default_valid_purchase_state: int = 0) -> None:
+        """
+        Arguments:
+            bundle_id: str - Also known as Android app's package name. E.g.:
+                "com.example.calendar".
+
+            api_key: str - Application's Base64-encoded RSA public key.
+                As of 03.19 this can be found in Google Play Console under
+                Services & APIs.
+
+            default_valid_purchase_state: int - Accepted purchase state.
+        """
+        self.bundle_id = bundle_id
+        self.purchase_state_ok = default_valid_purchase_state
+    
+        # Convert the base64 public key to PEM format and load as RSA key
+        pem_key = make_pem(api_key)
+        self.public_key = rsa.PublicKey.load_pkcs1_openssl_pem(pem_key.encode())
 
 
 class GoogleVerificationResult:
